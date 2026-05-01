@@ -195,10 +195,18 @@ function normalizeResolvedModel(params: {
       return { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
     }
     const record = cost as Partial<Model<Api>["cost"]>;
-    const input = Number.isFinite(record.input) ? record.input : 0;
-    const output = Number.isFinite(record.output) ? record.output : 0;
-    const cacheRead = Number.isFinite(record.cacheRead) ? record.cacheRead : 0;
-    const cacheWrite = Number.isFinite(record.cacheWrite) ? record.cacheWrite : 0;
+    const input =
+      typeof record.input === "number" && Number.isFinite(record.input) ? record.input : 0;
+    const output =
+      typeof record.output === "number" && Number.isFinite(record.output) ? record.output : 0;
+    const cacheRead =
+      typeof record.cacheRead === "number" && Number.isFinite(record.cacheRead)
+        ? record.cacheRead
+        : 0;
+    const cacheWrite =
+      typeof record.cacheWrite === "number" && Number.isFinite(record.cacheWrite)
+        ? record.cacheWrite
+        : 0;
     if (
       input === record.input &&
       output === record.output &&
