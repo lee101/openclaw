@@ -1,4 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
+  fetchWithSsrFGuardMock: vi.fn(),
+}));
+
+vi.mock("../../../api.js", () => ({
+  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+}));
+
 import { TwilioApiError, twilioApiRequest } from "./api.js";
 
 const originalFetch = globalThis.fetch;
@@ -6,9 +15,16 @@ const originalFetch = globalThis.fetch;
 describe("twilioApiRequest", () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
+    fetchWithSsrFGuardMock.mockReset();
   });
 
   it("posts form bodies with basic auth and parses json", async () => {
+    fetchWithSsrFGuardMock.mockImplementation(
+      async (params: { url: string; init?: RequestInit }) => ({
+        response: await globalThis.fetch(params.url, params.init),
+        release: vi.fn(async () => {}),
+      }),
+    );
     globalThis.fetch = vi.fn(async () => {
       return new Response(JSON.stringify({ sid: "CA123" }), { status: 200 });
     }) as unknown as typeof fetch;
@@ -47,6 +63,12 @@ describe("twilioApiRequest", () => {
   });
 
   it("passes through URLSearchParams, allows 404s, and returns undefined for empty bodies", async () => {
+    fetchWithSsrFGuardMock.mockImplementation(
+      async (params: { url: string; init?: RequestInit }) => ({
+        response: await globalThis.fetch(params.url, params.init),
+        release: vi.fn(async () => {}),
+      }),
+    );
     const responses = [
       new Response(null, { status: 204 }),
       new Response("missing", { status: 404 }),
@@ -76,6 +98,12 @@ describe("twilioApiRequest", () => {
   });
 
   it("throws twilio api errors for non-ok responses", async () => {
+    fetchWithSsrFGuardMock.mockImplementation(
+      async (params: { url: string; init?: RequestInit }) => ({
+        response: await globalThis.fetch(params.url, params.init),
+        release: vi.fn(async () => {}),
+      }),
+    );
     globalThis.fetch = vi.fn(
       async () => new Response("bad request", { status: 400 }),
     ) as unknown as typeof fetch;
@@ -92,6 +120,12 @@ describe("twilioApiRequest", () => {
   });
 
   it("exposes structured Twilio error codes from json error bodies", async () => {
+    fetchWithSsrFGuardMock.mockImplementation(
+      async (params: { url: string; init?: RequestInit }) => ({
+        response: await globalThis.fetch(params.url, params.init),
+        release: vi.fn(async () => {}),
+      }),
+    );
     globalThis.fetch = vi.fn(
       async () =>
         new Response(

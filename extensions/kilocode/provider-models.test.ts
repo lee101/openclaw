@@ -1,4 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
+
+const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
+  fetchWithSsrFGuardMock: vi.fn(),
+}));
+
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
+  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+  ssrfPolicyFromHttpBaseUrlAllowedHostname: (baseUrl: string) => ({
+    allowedHostnames: [new URL(baseUrl).hostname],
+  }),
+}));
+
 import { discoverKilocodeModels, KILOCODE_MODELS_URL } from "./provider-models.js";
 
 function makeGatewayModel(overrides: Record<string, unknown> = {}) {
@@ -60,7 +72,17 @@ async function withFetchPathTest(
   delete process.env.NODE_ENV;
   delete process.env.VITEST;
 
-  vi.stubGlobal("fetch", mockFetch);
+  fetchWithSsrFGuardMock.mockReset();
+  const callMockFetch = mockFetch as unknown as (
+    url: string,
+    init?: RequestInit,
+  ) => Promise<unknown>;
+  fetchWithSsrFGuardMock.mockImplementation(
+    async (params: { url: string; init?: RequestInit }) => ({
+      response: await callMockFetch(params.url, params.init),
+      release: vi.fn(async () => {}),
+    }),
+  );
 
   try {
     await runAssertions();
@@ -75,7 +97,7 @@ async function withFetchPathTest(
     } else {
       process.env.VITEST = origVitest;
     }
-    vi.unstubAllGlobals();
+    fetchWithSsrFGuardMock.mockReset();
   }
 }
 
