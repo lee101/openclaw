@@ -216,7 +216,7 @@ function normalizeResolvedModel(params: {
       return record as Model<Api>["cost"];
     }
     return {
-      ...(cost as object),
+      ...cost,
       input,
       output,
       cacheRead,

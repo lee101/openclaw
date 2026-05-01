@@ -2694,7 +2694,11 @@ describe("createOpenAIWebSocketStreamFn", () => {
 
     await expect(
       Promise.race([
-        (stream as { result: () => Promise<{ content?: Array<{ text?: string }> }> }).result(),
+        (
+          stream as unknown as {
+            result: () => Promise<{ content?: Array<{ text?: string }> }>;
+          }
+        ).result(),
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error("SSE fallback result timed out")), 100),
         ),
