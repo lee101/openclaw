@@ -54,6 +54,27 @@ describe("resolveFastModeState", () => {
     expect(state.source).toBe("config");
   });
 
+  it("uses model config when the runtime passes a provider-qualified model ref", () => {
+    const cfg = {
+      agents: {
+        defaults: {
+          models: {
+            "openai/gpt-5.5": { params: { fastMode: true } },
+          },
+        },
+      },
+    } as OpenClawConfig;
+
+    const state = resolveFastModeState({
+      cfg,
+      provider: "openai",
+      model: "openai/gpt-5.5",
+    });
+
+    expect(state.enabled).toBe(true);
+    expect(state.source).toBe("config");
+  });
+
   it("defaults to off when unset", () => {
     const state = resolveFastModeState({
       cfg: {} as OpenClawConfig,

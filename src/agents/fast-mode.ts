@@ -13,8 +13,13 @@ function resolveConfiguredFastModeRaw(params: {
   provider: string;
   model: string;
 }): unknown {
-  const modelKey = `${params.provider}/${params.model}`;
-  const modelConfig = params.cfg?.agents?.defaults?.models?.[modelKey];
+  const modelRef = params.model.trim();
+  const modelKeys = modelRef.includes("/")
+    ? [modelRef, `${params.provider}/${modelRef.split("/").slice(1).join("/")}`]
+    : [`${params.provider}/${modelRef}`];
+  const modelConfig = modelKeys
+    .map((modelKey) => params.cfg?.agents?.defaults?.models?.[modelKey])
+    .find(Boolean);
   return modelConfig?.params?.fastMode ?? modelConfig?.params?.fast_mode;
 }
 
